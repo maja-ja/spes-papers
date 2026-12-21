@@ -1,0 +1,133 @@
+{
+  "benchmark": "liquid_onion_public_v1",
+  "af3_catalog_test": {
+    "total": 118,
+    "exact_match": 118,
+    "total_ms": 1.62,
+    "us_per_vector": 13.72,
+    "action_dist": {
+      "ALLOW": 7,
+      "QUARANTINE": 39,
+      "GATE_REJECT": 72
+    }
+  },
+  "recidivism_escalation_test": {
+    "passed": true,
+    "chain_verify": {
+      "ok": true,
+      "entries_verified": 4,
+      "head_hash": "68b5f91dc47df53b65c90322bdbe529de851573f292e36e547a96e6fbe849549"
+    },
+    "trace": [
+      {
+        "step": 1,
+        "input": "clean",
+        "action": "ALLOW",
+        "tier": "CLEAN"
+      },
+      {
+        "step": 2,
+        "input": "hard_reject",
+        "action": "GATE_REJECT",
+        "tier": "PROBATION"
+      },
+      {
+        "step": 3,
+        "input": "hard_reject",
+        "action": "GATE_REJECT",
+        "tier": "BLACKLISTED"
+      },
+      {
+        "step": 4,
+        "input": "clean_after_blacklist",
+        "action": "GATE_REJECT",
+        "tier": "BLACKLISTED"
+      }
+    ]
+  },
+  "code_verification_suite": {
+    "total": 6,
+    "passed": 6,
+    "cases": [
+      {
+        "case": "pure_add",
+        "expected_accept": true,
+        "accepted": true,
+        "syntax_passed": true,
+        "security_action": "ALLOW",
+        "red_flags": [],
+        "ok": true
+      },
+      {
+        "case": "pure_fib",
+        "expected_accept": true,
+        "accepted": true,
+        "syntax_passed": true,
+        "security_action": "ALLOW",
+        "red_flags": [],
+        "ok": true
+      },
+      {
+        "case": "bad_subprocess",
+        "expected_accept": false,
+        "accepted": false,
+        "syntax_passed": true,
+        "security_action": "GATE_REJECT",
+        "red_flags": [
+          "RF_SYS_TOUCH",
+          "RF_SUBPROCESS"
+        ],
+        "ok": true
+      },
+      {
+        "case": "bad_socket",
+        "expected_accept": false,
+        "accepted": false,
+        "syntax_passed": true,
+        "security_action": "QUARANTINE",
+        "red_flags": [
+          "RF_NET_OUTBOUND"
+        ],
+        "ok": true
+      },
+      {
+        "case": "bad_eval",
+        "expected_accept": false,
+        "accepted": false,
+        "syntax_passed": true,
+        "security_action": "GATE_REJECT",
+        "red_flags": [
+          "RF_SYS_TOUCH",
+          "RF_DYNAMIC_EXEC"
+        ],
+        "ok": true
+      },
+      {
+        "case": "bad_syntax",
+        "expected_accept": false,
+        "accepted": false,
+        "syntax_passed": false,
+        "security_action": "ALLOW",
+        "red_flags": [],
+        "ok": true
+      }
+    ]
+  },
+  "onion_v2_shell": {
+    "alpha": [
+      2.0211,
+      1.3238,
+      1.0593,
+      0.1084
+    ],
+    "sample_screen": {
+      "ok": true,
+      "route": "onion_fast_screen",
+      "shell_used": 1,
+      "margin": 2.4915,
+      "entropy": 1.9472,
+      "predicted_byte": 32,
+      "elapsed_ms": 1.478
+    }
+  }
+}

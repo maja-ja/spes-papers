@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>陳品融｜系統工程與 AI 安全技術報告</title>
+  <style>
+    :root {
+      --bg: #faf9f7;
+      --card: #ffffff;
+      --muted-bg: #f4f4f5;
+      --fg: #18181b;
+      --fg-strong: #141413;
+      --fg-muted: #52525b;
+      --border: rgba(0, 0, 0, 0.12);
+      --border-strong: rgba(0, 0, 0, 0.28);
+      --btn-bg: #18181b;
+      --btn-fg: #faf9f7;
+      --badge-bg: #f4f4f5;
+      --badge-fg: #18181b;
+    }
+
+    html.is-dark {
+      --bg: #111110;
+      --card: #1a1a18;
+      --muted-bg: #232320;
+      --fg: #f4f4f5;
+      --fg-strong: #ffffff;
+      --fg-muted: #a1a1aa;
+      --border: rgba(255, 255, 255, 0.14);
+      --border-strong: rgba(255, 255, 255, 0.3);
+      --btn-bg: #f4f4f5;
+      --btn-fg: #141413;
+      --badge-bg: #232320;
+      --badge-fg: #f4f4f5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang TC", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 40px 24px 88px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--fg-strong);
+      margin-bottom: 6px;
+    }
+    .subtitle {
+      color: var(--fg-muted);
+      font-size: 0.96rem;
+      max-width: 640px;
+    }
+    .meta-row {
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.88rem;
+      color: var(--fg-muted);
+    }
+    .meta-row a { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
+    .meta-row a:hover { opacity: 0.7; }
+
+    button.theme-btn {
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button.theme-btn:hover { border-color: var(--border-strong); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 28px 0 36px;
+    }
+    .metric-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+    }
+    .metric-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--fg-strong);
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--fg-muted);
+      margin-top: 4px;
+    }
+
+    section { margin-top: 40px; }
+    h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--fg-strong);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .filter-btn {
+      background: var(--card);
+      color: var(--fg-muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+      border-color: var(--btn-bg);
+    }
+
+    .paper-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .paper-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+    }
+    .paper-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .paper-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--badge-bg);
+      color: var(--badge-fg);
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .paper-title {
+      font-size: 1.02rem;
+      font-weight: 650;
+      color: var(--fg-strong);
+      margin-top: 8px;
+    }
+    .paper-en {
+      font-size: 0.82rem;
+      color: var(--fg-muted);
+      margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .paper-desc {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--fg);
+    }
+    .paper-stats {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.82rem;
+      color: var(--fg-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .tag {
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: var(--muted-bg);
+      color: var(--fg);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .tag-hold {
+      border-style: dashed;
+      color: var(--fg-muted);
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .data-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn {
+      display: inline-block;
+      background: var(--btn-bg);
+      color: var(--btn-fg);
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      border: 1px solid var(--btn-bg);
+    }
+    .btn-ghost {
+      background: var(--card);
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+    .btn:hover { opacity: 0.85; }
+
+    .note {
+      font-size: 0.85rem;
+      color: var(--fg-muted);
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      margin-top: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--fg-muted); font-weight: 600; }
+
+    footer {
+      margin-top: 56px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--fg-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+      header { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>陳品融（Chen Pin-Rong）</h1>
+        <p class="subtitle">Apple Silicon 底層系統工程、低位元推論引擎、零執行 AI 安全政策閘門與量子定點電路技術報告集。所有數據均來自本機實測並明確列出輸贏基準線。</p>
+        <div class="meta-row">
+          <span>聯絡信箱：<a href="mailto:cprpino@gmail.com">cprpino@gmail.com</a></span>
+          <span>平台：Apple M4（16 GB 統一記憶體）</span>
+          <span>公開日期：2026-12</span>
+        </div>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">深色模式</button>
+    </header>
+
+    <div class="metrics">
+      <div class="metric-card">
+        <div class="metric-val">177x</div>
+        <div class="metric-label">SPESOS 最壞尾延遲收緊（vs malloc）</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">4.15x</div>
+        <div class="metric-label">ARM64 T-MAC LUT 加速（vs FP32）</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">9.63x</div>
+        <div class="metric-label">手寫 M4 SME 加速（vs NEON）</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-val">118 / 118</div>
+        <div class="metric-label">AF3-Clean 零執行政策向量驗證</div>
+      </div>
+    </div>
+
+    <section>
+      <h2>公開技術報告清單</h2>
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-cat="all" type="button">全部（9）</button>
+        <button class="filter-btn" data-cat="sys" type="button">系統與組語（3）</button>
+        <button class="filter-btn" data-cat="quantum" type="button">量子編譯（1）</button>
+        <button class="filter-btn" data-cat="tiny" type="button">無梯度微模型（3）</button>
+        <button class="filter-btn" data-cat="sec" type="button">AI 資安與治理（2）</button>
+      </div>
+      <div class="paper-list" id="paperList"></div>
+    </section>
+
+    <section>
+      <h2>公開基準測資下載</h2>
+      <div class="panel">
+        <p>以下兩份檔案已移除所有本機私密路徑與個資，可直接重現 AF3-Clean 118 向量與液態洋蔥出口安檢測試：</p>
+        <div class="data-links">
+          <a class="btn" href="./data/liquid_onion_public_bench.json" download>下載 liquid_onion_public_bench.json</a>
+          <a class="btn btn-ghost" href="./data/af3_public_vectors_118.jsonl" download>下載 af3_public_vectors_118.jsonl</a>
+        </div>
+        <p class="note">SHA-256（af3_public_vectors_118.jsonl）：<code>1c6d4c555787e07d420aec90093e9762de9f9d57c7b852e4251adba5acd6bfa9</code></p>
+        <div id="liveBenchBox"></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>最新實驗：單層上三角雙時鐘與五層殘差概念金字塔（SCISPES）</h2>
+      <div class="panel">
+        <p>無外掛第二層觀測器、不可逆有界記憶骨架（<code>t_e = t</code>、<code>t_r = floor(t / 256)</code>、嚴格上三角 <code>i &lt;= j</code> 與共用冷帳本去重）。資料全數取自公開 <code>export.arxiv.org</code> 與 <code>OpenAlex</code>（零個人資料卡）。</p>
+        <table>
+          <thead>
+            <tr><th>實驗</th><th>關鍵實測數據</th><th>誠實邊界</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>30 種子單層自我規則閉環</td>
+              <td>開環追蹤暗改 <code>0.60 → 0.35</code> 平均誤差 <code>0.0625</code>；閉環接管平均 <code>0.5675</code>（離散區間 <code>0.3155–0.8335</code>）；去重省 <code>73.2%</code> 右上格數。</td>
+              <td>屬統計門檻自穩定，不宣稱主觀意識。</td>
+            </tr>
+            <tr>
+              <td>一年尺度（<code>123,187</code> 個 <code>t_r</code>）</td>
+              <td>Apple M4 實跑 <code>0.489 s</code>（<code>252,118</code> epoch/s）；熱區固定 <code>8.12 KB</code>（無上限理論 <code>28.27 GB</code>）；第 0 天核心存活滿 <code>365.0</code> 天。</td>
+              <td>以 40 篇實抓標題嵌入加漂移與衝擊模擬。</td>
+            </tr>
+            <tr>
+              <td>五層殘差金字塔（<code>4,125</code> 篇 <code>OpenAlex</code>）</td>
+              <td>總耗時 <code>0.621 s</code>（<code>4,125 → 128</code>）。每層扣除背景均值後，<code>L4</code> 吸收率 <code>28.02%</code>（無去背景版坍縮至 <code>84.44%</code> 虛詞 <code>of/in/to/is</code>）。</td>
+              <td>免金鑰抓取於 <code>4,125</code> 篇遇 <code>HTTP 429</code>；短問句仍可能有詞彙誤配。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>暫緩公開項目（專利程序保護）</h2>
+      <div class="panel">
+        <table>
+          <thead>
+            <tr><th>編號</th><th>主題</th><th>公開狀態</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>P01</code></td>
+              <td>16 GB 統一記憶體核外原生 BF16 70B 串流引擎（峰值 937.7 MB，128,256 詞表盲選命中）</td>
+              <td><span class="tag tag-hold">待移除重疊段落後公開</span></td>
+            </tr>
+            <tr>
+              <td><code>P06</code></td>
+              <td>邊緣端有限狀態閘控與行動端熱穩定架構</td>
+              <td><span class="tag tag-hold">專利申請準備中，暫不公開</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note">說明：依先前專利草稿比對結果，已將具高度重疊之技術細節保留於本機私庫，僅公開零重疊之獨立研究成果。</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>AI 協作與誠實揭露聲明</h2>
+      <div class="panel">
+        <p>本網站收錄之組語核心、基準測試腳本與 LaTeX 文稿均由作者主導設計、假說提出與驗證判斷，並與 AI 程式碼輔助工具協作完成。所有效能數據均於實體硬體（Apple M4）重新編譯執行取得，對照基準線中之落後項目亦於報告中如實揭露。</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>Chen Pin-Rong · cprpino@gmail.com</span>
+      <span>純靜態網頁 · 零外部追蹤 · 可直接部署 GitHub Pages / Cloudflare Pages</span>
+    </footer>
+  </div>
+
+  <script>
+    const PAPERS = [
+      {
+        id: "P03b",
+        cat: "sys",
+        status: "PDF READY",
+        title: "SPESOS：零迴圈 O(1) 平面位元遮罩記憶體配置器與硬體錯誤態不變量",
+        en: "SPESOS: An O(1) Loop-Free Planar Bitmask Memory Allocator with a Hardware Integrity Invariant",
+        desc: "526 行純 ARM64 組語，對齊 128 B 快取線，僅需 0.38 B/bay metadata（1,560 B 管理 4,096 格）。以兩組 rbit+clz 實現零迴圈 O(1) 搜尋，保留雙位元狀態 10 作為單指令 bic 錯誤態自檢。",
+        stats: ["固定尺寸快 1.35x–3.54x (vs malloc)", "10 萬次 churn 尾延遲 166.7 ns vs 29,500 ns", "錯誤態 0x0"]
+      },
+      {
+        id: "P03a",
+        cat: "sys",
+        status: "DATA READY",
+        title: "零依賴手寫 ARM64 零乘法 2-bit T-MAC 查表矩陣運算庫",
+        en: "Zero-Dependency Hand-Written ARM64 Multiplication-Free 2-Bit T-MAC LUT Kernels",
+        desc: "1,066 行手寫 ARM64 組語核心庫，純 NEON TBL 查表消除乘法指令，每 64 k-bytes 精準沖刷至 int32 累加器，與硬體 SDOT 100% 位元一致（max_abs_diff = 0）。",
+        stats: ["4 種 Llama-3 層維度 121.7–128.8 GOPS", "vs SDOT 2.44x–2.98x", "vs Accelerate FP32 4.01x–4.15x"]
+      },
+      {
+        id: "P07",
+        cat: "sys",
+        status: "DATA READY",
+        title: "Apple M4 單核 ARMv9 SME（fmopa）與零 PyTorch ViT-Base/16 實機微基準",
+        en: "Single-Core Bare-Metal Apple M4 ARMv9 SME vs. NEON and Accelerate AMX",
+        desc: "SVL=64 B 手寫 SME 外積指令，與 NEON 及 Apple 閉源 Accelerate AMX 誤差均為 0.00e+00；並整合至零 PyTorch 12 層 ViT-Base/16 單核編碼管線。",
+        stats: ["503.0 vs 52.2 GFLOPS (9.63x NEON)", "達原廠閉源 AMX 93%", "ViT 單核 499.00 ms"]
+      },
+      {
+        id: "P05",
+        cat: "quantum",
+        status: "DATA READY",
+        title: "跳零二元桶形正規化 Horner invsqrt 與 HMR 輸送帶相位算術",
+        en: "Zero-Skipping Barrel-Normalized Horner Circuits and Mid-Circuit HMR Streaming Phase Arithmetic",
+        desc: "結合 4-bit 二元桶形移位跳零 CSWAP 剪枝與單一 QROM 二次 Horner，並以 1 顆可重用量子位元加 1 顆古典紀錄位元實現 HMR 測量重置串流相位加法。",
+        stats: ["Q=117, Toff=3,277 (200M shots PASS)", "官方評分 415,636.75", "4+4 HMR 加法 Q=12, Toff=3"]
+      },
+      {
+        id: "P08",
+        cat: "sec",
+        status: "DATA READY",
+        title: "AF3-Clean 與液態試劑閘門：零執行正交政策攔截與雜湊鏈累犯前科庫",
+        en: "AF3-Clean and Liquid Reagent Gate: Non-Executing Orthogonal Policy Enforcement with a Tamper-Evident Recidivism Ledger",
+        desc: "將安全規則壓縮為零浮點 3 碼正交整數碼（0xx–9xx），完全不呼叫 eval/exec，搭配 SHA-256 append-only 雜湊鏈與四態累犯升級狀態機（CLEAN/WATCH/PROBATION/BLACKLISTED）。",
+        stats: ["118/118 向量全數命中", "13.72 µs/向量", "公開測資已附 SHA-256"]
+      },
+      {
+        id: "P09",
+        cat: "sec",
+        status: "PROTOTYPE",
+        title: "自主代理零信任執行平面：三層資料庫網格、時間線分叉檢疫與無狀態 GPU 手套箱",
+        en: "Zero-Trust Execution Planes for Autonomous Agents: Three-Layer Database Mesh, Time-Forked Quarantine, and Stateless GPU Glovebox",
+        desc: "共 1,805 行實作，切分盲眼中介層與契約唯讀資料庫、T+0/30/180d 虛擬時間線分叉防爆檢疫，以及僅接受純數字原語的無狀態 GPU 手套箱。",
+        stats: ["GPU 手套箱 1.41 µs/op", "非法原語攔截 3/3", "待補紅隊滲透測試"]
+      },
+      {
+        id: "P04a",
+        cat: "tiny",
+        status: "DATA READY",
+        title: "Gena：無反向傳播、無 STE 之 1.58-bit 三元零乘法微型語言模型",
+        en: "Gena: STE-Free 1.58-Bit Ternary Multiplication-Free Tiny Language Models via Forward-Only MeZO",
+        desc: "與同參數量（52,464）MLX AdamW 對照，誠實量化無反傳代價；自 FP32 MeZO 壓縮至 12.8 KB 三元（16x）僅增加 8.9 PPL。",
+        stats: ["12.8 KB / 0 權重乘法", "Val PPL 106.2 (AdamW 14.2)", "16x 頻寬節省"]
+      },
+      {
+        id: "P04b",
+        cat: "tiny",
+        status: "DATA READY",
+        title: "Tor：無輔助損失自發演化出 87.7% 節點休眠率的 3-Hop 動態路由",
+        en: "Tor: Emergent 87.7% Node-Sleeping Dynamic 3-Hop Routing Without Auxiliary Balancing Loss",
+        desc: "在無輔助負載平衡損失與無反向傳播下，於 12 節點池演化出 6–7/64 活躍電路；搭配置信度早退僅跑 1.47/3.00 跳。",
+        stats: ["Test 90.24% (ResMLP AdamW 93.20%)", "87.7% 節點全程休眠", "僅落後全反傳 2.96%"]
+      },
+      {
+        id: "P04c",
+        cat: "tiny",
+        status: "DATA READY",
+        title: "Onion v1/v2：364 KB 輕量多殼殘差早退外殼模型",
+        en: "Onion v1/v2: A 364 KB Residual Early-Exit Shell Model Trained Without Backpropagation",
+        desc: "v1 採 1.58-bit 三元外殼，v2 採 FP32 四殼殘差與可學縮放 alpha[0..3]；如實對照 MLX AdamW（10.3 vs 32.2 PPL），早退可省 63.2% 算力。",
+        stats: ["Val PPL 236.4 → 32.2", "Margin 早退省 63.2% 算力", "AdamW 對照 10.3 PPL"]
+      }
+    ];
+
+    const listEl = document.getElementById("paperList");
+    const renderPapers = (cat) => {
+      const items = cat === "all" ? PAPERS : PAPERS.filter(p => p.cat === cat);
+      listEl.innerHTML = items.map(p => `
+        <article class="paper-card">
+          <div class="paper-top">
+            <span class="paper-id">${p.id}</span>
+            <span class="tag">${p.status}</span>
+          </div>
+          <div class="paper-title">${p.title}</div>
+          <div class="paper-en">${p.en}</div>
+          <p class="paper-desc">${p.desc}</p>
+          <div class="paper-stats">${p.stats.map(s => `<span>${s}</span>`).join("")}</div>
+        </article>
+      `).join("");
+    };
+    renderPapers("all");
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderPapers(btn.dataset.cat);
+      });
+    });
+
+    const toggle = document.getElementById("themeToggle");
+    toggle.addEventListener("click", () => {
+      const dark = document.documentElement.classList.toggle("is-dark");
+      toggle.textContent = dark ? "淺色模式" : "深色模式";
+    });
+
+    fetch("./data/liquid_onion_public_bench.json")
+      .then(r => r.json())
+      .then(d => {
+        const box = document.getElementById("liveBenchBox");
+        box.innerHTML = `
+          <table>
+            <thead><tr><th>測試項目</th><th>結果</th><th>耗時 / 細節</th></tr></thead>
+            <tbody>
+              <tr><td>AF3-Clean 政策向量目錄</td><td>${d.af3_catalog_test.exact_match} / ${d.af3_catalog_test.total} 精準命中</td><td>${d.af3_catalog_test.us_per_vector} µs/向量（總計 ${d.af3_catalog_test.total_ms} ms）</td></tr>
+              <tr><td>SHA-256 雜湊鏈累犯升級</td><td>${d.recidivism_escalation_test.passed ? "PASS" : "FAIL"}</td><td>已驗證 ${d.recidivism_escalation_test.chain_verify.entries_verified} 筆（CLEAN → PROBATION → BLACKLISTED）</td></tr>
+              <tr><td>程式碼出口安檢測試集</td><td>${d.code_verification_suite.passed} / ${d.code_verification_suite.total} 全過</td><td>純函式放行；subprocess/eval 攔截；socket 隔離；語法錯阻斷</td></tr>
+            </tbody>
+          </table>
+        `;
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
