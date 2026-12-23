@@ -321,6 +321,7 @@
         <p class="subtitle">AI 代工寫代碼實作報告集：涵蓋 Apple Silicon 底層系統工程、低位元推論引擎、零執行 AI 安全政策閘門與量子定點電路。全數程式碼由作者訂定規則、反覆核對並承擔結果，交由 AI 代工產出；所有數據均來自本機實測並明確列出輸贏基準線。</p>
         <div class="meta-row">
           <span>聯絡信箱：<a href="mailto:kadowsella@gmail.com">kadowsella@gmail.com</a></span>
+          <span>技術委託：<a href="#services">接案服務與 Tier-1 買斷套包</a></span>
           <span>開發模式：AI 代工寫代碼（作者審核規則與驗收）</span>
           <span>平台：Apple M4（16 GB 統一記憶體）</span>
           <span>公開日期：2026-12</span>
@@ -347,6 +348,62 @@
         <div class="metric-label">AF3-Clean 零執行政策向量驗證</div>
       </div>
     </div>
+
+    <section id="services">
+      <h2>技術委託與接案服務（全離線・零月費・可先看實機展示）</h2>
+      <div class="panel">
+        <p>面向個人工作室、事務所與中小企業提供客製化離線工具與極簡介面開發。所有系統皆強調資料留在本機、免綁定雲端月費，交付前提供可實際操作之測試版驗收。</p>
+        <table>
+          <thead>
+            <tr><th>服務項目</th><th>解決痛點與交付內容</th><th>參考預算（NT$）</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>自動化與檔案整理（R1）</strong></td>
+              <td>重複檔清理、跨目錄自動歸類、截圖 OCR 關鍵字秒搜、定時批次整理與異常通知。</td>
+              <td><code>12,000 – 45,000</code></td>
+            </tr>
+            <tr>
+              <td><strong>離線本地知識庫（R2）</strong></td>
+              <td>內部 SOP、合約、報價單與 PDF/DOCX 建立本機全文檢索與問答；強制標註出處、查無資料誠實拒答，資料不出辦公室。</td>
+              <td><code>45,000 – 165,000</code></td>
+            </tr>
+            <tr>
+              <td><strong>單機離線 AI 環境部署（R3）</strong></td>
+              <td>Apple Silicon 16 GB 單機部署非中國開源權重（實測 Llama 3.1 8B 4-bit 達 <code>19.49 tok/s</code>、峰值記憶體 <code>4.66 GB</code> 零 Swap）與網頁控制台。</td>
+              <td><code>25,000 – 110,000</code></td>
+            </tr>
+            <tr>
+              <td><strong>UI/UX 原型與極簡網頁</strong></td>
+              <td>資訊架構流程圖、線框與可點擊互動原型、純靜態零追蹤品牌展示站或內部管理面板（紙白／深黑雙模式）。</td>
+              <td><code>15,000 – 60,000</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="panel" style="margin-top: 14px;">
+        <div class="paper-top">
+          <span class="paper-id">SPES HARDWARE PACK · TIER-1</span>
+          <span class="tag">一次買斷・172 KB・macOS 14+ ARM64</span>
+        </div>
+        <div class="paper-title">Apple Silicon 純 ARM64 組語 ＋ Zig 零抽象原生加速套包（8–16 GB 通用版）</div>
+        <p class="paper-desc">專為不依賴 PyTorch 與雲端 API 的開發者設計：提供單一公開 C ABI 標頭檔（<code>spes_pack.h</code>）與動態函式庫（<code>libspes_zig.dylib</code>、<code>libm4_sme.dylib</code>）。內建 <code>sysctl</code> 執行期硬體探測與跨晶片平滑降級（M4 啟用 ARMv9 SME2 <code>60.9 TOPS</code>／<code>0.135 ms</code>，M1–M3 自動降級 NEON 零 <code>SIGILL</code>），並內建零 GC <code>Quest</code> 稀疏頁檢索（<code>58.7 µs</code>）與 <code>KIVI</code> 2-bit KV 壓縮核（<code>7.11x</code>），全套附 <code>SHA-256</code> 雜湊校驗。</p>
+        <div class="paper-stats">
+          <span>套包體積 172 KB</span>
+          <span>支援 C / C++ / Zig / Rust / Swift / Python</span>
+          <span>零外部執行期依賴</span>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top: 14px;">
+        <p><strong>合作流程</strong>：1. 來信說明想解決的具體問題 → 2. 先提供可點擊原型或實機錄影確認方向 → 3. 明確分階段報價與驗收條件 → 4. 完整交付程式碼與使用說明。</p>
+        <div class="data-links">
+          <a class="btn" href="mailto:kadowsella@gmail.com?subject=%E6%8A%80%E8%A1%93%E5%A7%94%E8%A8%97%E8%88%87%E5%90%88%E4%BD%9C%E6%B4%BD%E8%A9%A2">來信洽詢委託（kadowsella@gmail.com）</a>
+          <button class="btn btn-ghost" id="copyEmailBtn" type="button">複製聯絡信箱</button>
+        </div>
+      </div>
+    </section>
 
     <section>
       <h2>公開技術報告清單</h2>
@@ -582,6 +639,17 @@
       const dark = document.documentElement.classList.toggle("is-dark");
       toggle.textContent = dark ? "淺色模式" : "深色模式";
     });
+
+    const copyBtn = document.getElementById("copyEmailBtn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", () => {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText("kadowsella@gmail.com");
+          copyBtn.textContent = "已複製：kadowsella@gmail.com";
+          setTimeout(() => { copyBtn.textContent = "複製聯絡信箱"; }, 1800);
+        }
+      });
+    }
 
     fetch("./data/liquid_onion_public_bench.json")
       .then(r => r.json())
